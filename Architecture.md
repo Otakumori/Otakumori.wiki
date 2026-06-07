@@ -8,9 +8,9 @@
 
 <br />
 
-[![Layered System](https://img.shields.io/badge/architecture-layered_system-9f7aea?style=for-the-badge)](#)
-[![Trust Model](https://img.shields.io/badge/trust-server_authoritative-ff8acb?style=for-the-badge)](#)
-[![Risk](https://img.shields.io/badge/focus-commerce_safety-black?style=for-the-badge)](#)
+![Layered System](https://img.shields.io/badge/architecture-layered_system-9f7aea?style=for-the-badge)
+![Trust Model](https://img.shields.io/badge/trust-server_authoritative-ff8acb?style=for-the-badge)
+![Risk](https://img.shields.io/badge/focus-commerce_safety-black?style=for-the-badge)
 
 <br />
 
@@ -26,7 +26,7 @@ This page explains how Otaku-Mori is structured from the inside out.
 
 The public site is meant to feel immersive: dark, nostalgic, game-adjacent, and alive. The architecture underneath has a different purpose. It needs to be predictable. It needs to separate display from authority. It needs to protect checkout, provider writes, rewards, fulfillment, diagnostics, and user data from accidental trust leaks.
 
-The simplest rule (aforementioned) is this:
+The simplest rule is this:
 
 ```text
 The client can request.
@@ -34,51 +34,358 @@ The server decides.
 The provider confirms.
 The database remembers.
 The ledger explains.
+```
 
-<html>
-<body>
-<!--StartFragment--><pre class="overflow-visible! px-0!" data-start="439" data-end="1610"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="relative"><div class=""><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>&lt;div align="center"&gt;</span><br><br><span># Architecture</span><br><br><span>### The shape of Otaku-Mori beneath the storefront.</span><br><br><span>`Next.js App Router` · `Server Authority` · `Provider Boundaries` · `Commerce Safety`</span><br><br><span>&lt;br /&gt;</span><br><br><span>[![Layered System](https://img.shields.io/badge/architecture-layered_system-9f7aea?style=for-the-badge)](#)</span><br><span>[![Trust Model](https://img.shields.io/badge/trust-server_authoritative-ff8acb?style=for-the-badge)](#)</span><br><span>[![Risk](https://img.shields.io/badge/focus-commerce_safety-black?style=for-the-badge)](#)</span><br><br><span>&lt;br /&gt;</span><br><br><span>&gt; **The brand can feel like a world. The backend has to behave like a machine.**</span><br><br><span>&lt;/div&gt;</span><br><br><span>---</span><br><br><span>## Purpose</span><br><br><span>This page explains how Otaku-Mori is structured from the inside out.</span><br><br><span>The public site is meant to feel immersive: dark, nostalgic, game-adjacent, and alive. The architecture underneath has a different purpose. It needs to be predictable. It needs to separate display from authority. It needs to protect checkout, provider writes, rewards, fulfillment, diagnostics, and user data from accidental trust leaks.</span><br><br><span>The simplest rule is this:</span><br><br><span>```text</span><br><span>The client can request.</span><br><span>The server decides.</span><br><span>The provider confirms.</span><br><span>The database remembers.</span><br><span>The ledger explains.</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-<p data-start="1612" data-end="1655">That rule should guide every major feature.</p>
-<hr data-start="1657" data-end="1660">
-<h2 data-section-id="15903b0" data-start="1662" data-end="1675">System Map</h2>
-<pre class="overflow-visible! px-0!" data-start="1677" data-end="3112"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>┌─────────────────────────────────────────────────────────────┐</span><br><span>│ Browser                                                     │</span><br><span>│ Home · Shop · Cart · Profile · Mini-Games · Community UI    │</span><br><span>└───────────────────────────────┬─────────────────────────────┘</span><br><span>                                ↓</span><br><span>┌─────────────────────────────────────────────────────────────┐</span><br><span>│ Next.js App Router                                           │</span><br><span>│ Pages · Layouts · Server Components · Client Components      │</span><br><span>└───────────────────────────────┬─────────────────────────────┘</span><br><span>                                ↓</span><br><span>┌─────────────────────────────────────────────────────────────┐</span><br><span>│ Route Handlers                                               │</span><br><span>│ API Routes · Webhooks · Admin Routes · Diagnostics           │</span><br><span>└───────────────────────────────┬─────────────────────────────┘</span><br><span>                                ↓</span><br><span>┌─────────────────────────────────────────────────────────────┐</span><br><span>│ Application Services                                         │</span><br><span>│ Commerce · Fulfillment · Rewards · Security · Accounting     │</span><br><span>└───────────────────────────────┬─────────────────────────────┘</span><br><span>                                ↓</span><br><span>┌─────────────────────────────────────────────────────────────┐</span><br><span>│ Data and Providers                                           │</span><br><span>│ Prisma · PostgreSQL · Stripe · Printify · Clerk · Resend     │</span><br><span>└─────────────────────────────────────────────────────────────┘</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-<p data-start="3114" data-end="3333">Otaku-Mori should be treated as a layered application. The UI creates the experience. The server creates trust. The database records state. External providers confirm the parts of reality the app does not own by itself.</p>
-<hr data-start="3335" data-end="3338">
-<h2 data-section-id="1yxe3ri" data-start="3340" data-end="3354">Core Layers</h2>
-<div class="TyagGW_tableContainer"><div tabindex="-1" class="group TyagGW_tableWrapper flex flex-col-reverse w-fit">
-Layer | Owns | Must Avoid
--- | -- | --
-Experience Layer | Home, shop, profile, cart UI, mini-games, visual systems, interaction design | Deciding trusted business outcomes
-Route Layer | API routes, webhooks, admin endpoints, diagnostics, request boundaries | Trusting raw client claims
-Domain Layer | Commerce rules, rewards, fulfillment, accounting, provider policies | Scattering business rules across random components
-Data Layer | Prisma models, migrations, ledgers, order state, user state | Storing unverified state as if it were truth
-Provider Layer | Stripe, Printify, Clerk, Resend, Redis, Vercel-specific behavior | Mutating provider state without authorization
-Validation Layer | TypeScript, lint, unit tests, integration tests, smoke tests | Pretending known failures are clean
+That rule should guide every major feature.
 
-</div></div>
-<p data-start="10549" data-end="10726">Runtime flags should never become a substitute for authorization. A dry-run route can still be sensitive. A disabled provider write still needs to avoid leaking privileged data.</p>
-<hr data-start="10728" data-end="10731">
-<h2 data-section-id="1yf5xvc" data-start="10733" data-end="10762">Recommended Code Direction</h2>
-<p data-start="10764" data-end="10807">The architecture should keep moving toward:</p>
-<pre class="overflow-visible! px-0!" data-start="10809" data-end="11080"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Small route handlers</span><br><span>Centralized authorization guards</span><br><span>Centralized provider-write policy</span><br><span>Explicit service functions</span><br><span>Idempotent webhook handling</span><br><span>Cents-only money math</span><br><span>Ledger-backed reward and accounting records</span><br><span>Preview-safe validation</span><br><span>Minimal public diagnostics</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-<p data-start="11082" data-end="11185">The less scattered the rules are, the easier it is to make Otaku-Mori bigger without making it fragile.</p>
-<hr data-start="11187" data-end="11190">
-<h2 data-section-id="1fa6xqm" data-start="11192" data-end="11224">Architecture Review Checklist</h2>
-<p data-start="11226" data-end="11266">Before adding or changing a system, ask:</p>
-<pre class="overflow-visible! px-0!" data-start="11268" data-end="11648"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Does this affect money?</span><br><span>Does this affect orders?</span><br><span>Does this affect provider state?</span><br><span>Does this affect rewards?</span><br><span>Does this expose diagnostics?</span><br><span>Does this require admin/internal access?</span><br><span>Does this need idempotency?</span><br><span>Does this need a database migration?</span><br><span>Does this behave differently in preview and production?</span><br><span>Does this belong in a reusable service instead of a route/component?</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-<p data-start="11650" data-end="11722">If the answer is yes, document the behavior and add validation evidence.</p>
-<hr data-start="11724" data-end="11727">
-<h2 data-section-id="9v3qd8" data-start="11729" data-end="11752">Architecture Summary</h2>
-<p data-start="11754" data-end="11840">Otaku-Mori can be imaginative at the surface because the lower layers are disciplined.</p>
-<p data-start="11842" data-end="12032">The site can have petals, runes, profiles, mini-games, and strange little moments because the backend stays boring where it matters: checkout, fulfillment, rewards, security, and accounting.</p>
-<p data-start="12034" data-end="12054">That is the balance.</p>
-<pre class="overflow-visible! px-0!" data-start="12056" data-end="12201"><div class="relative w-full mt-4 mb-1"><div class=""><div class="contents"><div class="relative"><div class="h-full min-h-0 min-w-0"><div class="h-full min-h-0 min-w-0"><div class="border border-token-border-light border-radius-3xl corner-superellipse/1.1 rounded-3xl"><div class="h-full w-full border-radius-3xl bg-token-bg-elevated-secondary corner-superellipse/1.1 overflow-clip rounded-3xl lxnfua_clipPathFallback"><div class="pointer-events-none absolute end-1.5 top-1 z-2 md:end-2 md:top-1"></div><div class="relative"><div class="pe-11 pt-3"><div class="relative z-0 flex max-w-full"><div id="code-block-viewer" dir="ltr" class="q9tKkq_viewer cm-editor z-10 light:cm-light dark:cm-light flex h-full w-full flex-col items-stretch ͼs ͼ16"><div class="cm-scroller"><pre class="cm-content q9tKkq_readonly m-0"><code><span>Make the world feel alive.</span><br><span>Make the money path predictable.</span><br><span>Make the trust boundary obvious.</span><br><span>Make every important action explainable.</span></code></pre></div></div></div></div></div></div></div></div></div><div class=""><div class=""></div></div></div></div></div></div></pre>
-<hr data-start="12203" data-end="12206">
-&lt;div align="center"&gt;
-<p data-start="12230" data-end="12313">[[Home]] · [[Commerce System]] · [[Security Model]] · [[Database]] · [[Deployment]]</p>
-&lt;br /&gt;
-<p data-start="12323" data-end="12349"><code data-start="12323" data-end="12349">Otaku-Mori System Manual</code></p>
-&lt;/div&gt;
-```<!--EndFragment-->
-</body>
-</html>
+---
+
+## System Map
+
+```text
+Browser
+  |
+  | Home · Shop · Cart · Profile · Mini-Games · Community UI
+  v
+Next.js App Router
+  |
+  | Pages · Layouts · Server Components · Client Components
+  v
+Route Handlers
+  |
+  | API Routes · Webhooks · Admin Routes · Diagnostics
+  v
+Application Services
+  |
+  | Commerce · Fulfillment · Rewards · Security · Accounting
+  v
+Data and Providers
+  |
+  | Prisma · PostgreSQL · Stripe · Printify · Clerk · Resend · Redis · Vercel
+```
+
+Otaku-Mori should be treated as a layered application. The UI creates the experience. The server creates trust. The database records state. External providers confirm the parts of reality the app does not own by itself.
+
+---
+
+## Core Layers
+
+| Layer | Owns | Must Avoid |
+| --- | --- | --- |
+| **Experience Layer** | Home, shop, profile, cart UI, mini-games, visual systems, interaction design | Deciding trusted business outcomes |
+| **Route Layer** | API routes, webhooks, admin endpoints, diagnostics, request boundaries | Trusting raw client claims |
+| **Domain Layer** | Commerce rules, rewards, fulfillment, accounting, provider policies | Scattering business rules across random components |
+| **Data Layer** | Prisma models, migrations, ledgers, order state, user state | Storing unverified state as if it were truth |
+| **Provider Layer** | Stripe, Printify, Clerk, Resend, Redis, Vercel-specific behavior | Mutating provider state without authorization |
+| **Validation Layer** | TypeScript, lint, unit tests, integration tests, smoke tests | Pretending known failures are clean |
+
+---
+
+## Experience Layer
+
+The experience layer is the part customers actually feel.
+
+It includes:
+
+```text
+Home page
+Shop pages
+Cart surfaces
+Checkout entry points
+Profile hub
+Wishlist
+Mini-games
+Petal interactions
+Blog/community surfaces
+Navigation
+Themed UI components
+```
+
+This layer can be expressive. It can be weird, soft, nostalgic, dramatic, or game-like. That is part of the Otaku-Mori identity.
+
+But it should not own truth.
+
+A button can ask to start checkout. It cannot decide that a payment succeeded.
+
+A mini-game can submit a completed action. It cannot decide the final petal reward.
+
+A product card can display a price. It cannot be the authority for what Stripe charges.
+
+---
+
+## Route Layer
+
+The route layer is where requests cross into server-controlled territory.
+
+This layer includes:
+
+```text
+Public API routes
+Authenticated API routes
+Admin API routes
+Internal routes
+Stripe webhooks
+Printify webhooks
+Health/status routes
+Diagnostics routes
+Provider sync routes
+```
+
+The route layer should answer three questions before doing anything important:
+
+```text
+Who is asking?
+Are they allowed?
+What is the safest response if configuration is missing?
+```
+
+For public routes, the safest output is minimal.
+
+For admin routes, authorization must be enforced server-side.
+
+For provider-write routes, failure should be closed by default.
+
+---
+
+## Domain Layer
+
+The domain layer is the rulebook of the app.
+
+It owns decisions like:
+
+```text
+Can this product be sold?
+Can this checkout session be created?
+Has this payment already been processed?
+Can this order be fulfilled?
+Which fulfillment mode applies?
+How many petals should this action grant?
+Has this reward already been granted?
+How should this order affect accounting?
+```
+
+This is where Otaku-Mori becomes more than a collection of pages.
+
+The more business logic lives in clear service functions, the easier the app is to test, audit, and extend.
+
+---
+
+## Data Layer
+
+The data layer is the app's memory.
+
+It should preserve the state needed to explain what happened:
+
+```text
+Users
+Products
+Variants
+Orders
+Order items
+Checkout sessions
+Webhook events
+Reward ledgers
+Petal ledgers
+Fulfillment attempts
+Tax ledger entries
+Business expenses
+```
+
+The database should not just store outcomes. It should help explain them.
+
+A good commerce record should answer:
+
+```text
+Who placed the order?
+What did they buy?
+What did Stripe confirm?
+Was fulfillment attempted?
+What provider was used?
+Were rewards granted?
+What accounting effect was recorded?
+```
+
+---
+
+## Provider Layer
+
+External providers are powerful because they connect Otaku-Mori to real-world effects. That also makes them dangerous.
+
+| Provider | Role | Main Risk |
+| --- | --- | --- |
+| **Clerk** | Authentication and user identity | Confusing signed-in access with admin authorization |
+| **Stripe** | Checkout and payment confirmation | Trusting redirects instead of signed webhook events |
+| **Printify** | Product and fulfillment provider | Allowing unguarded provider writes |
+| **Prisma / PostgreSQL** | Application source of record | Unsafe migrations or inconsistent records |
+| **Resend** | Email delivery | Sending live email during unsafe preview/testing |
+| **Redis** | Cache, temporary state, or rate/state support where configured | Silent degradation when configuration is missing |
+| **Vercel** | Hosting, preview deployments, production deployments | Environment mismatch between preview and production |
+
+Provider integrations should be wrapped behind explicit service boundaries where possible. A route should not casually mutate Stripe, Printify, or fulfillment state without passing through authorization and runtime policy checks.
+
+---
+
+## Trust Boundary
+
+The most important boundary in the app is the line between what the client says and what the server verifies.
+
+```text
+Client input
+  ↓
+Server authentication
+  ↓
+Server authorization
+  ↓
+Database validation
+  ↓
+Provider confirmation
+  ↓
+Server-side decision
+  ↓
+Recorded result
+```
+
+Unsafe pattern:
+
+```text
+Client: This order is paid.
+Server: Okay.
+```
+
+Safe pattern:
+
+```text
+Stripe: This payment is complete.
+Server: Signature verified.
+Server: Event not processed before.
+Server: Order state updated.
+Server: Fulfillment, rewards, and accounting handled.
+```
+
+---
+
+## High-Risk Areas
+
+| Area | Why It Matters |
+| --- | --- |
+| **Checkout** | Directly affects money and order state |
+| **Stripe Webhooks** | Can duplicate, forge, or miss payment side effects if mishandled |
+| **Printify Sync / Orders** | Can mutate provider state or create real-world fulfillment effects |
+| **Fulfillment Runtime** | Can send, hold, disable, or dry-run order dispatch |
+| **Rewards** | Can inflate the petal economy if client-controlled |
+| **Admin APIs** | Can expose privileged data or mutate protected state |
+| **Diagnostics** | Can leak environment or provider details |
+| **Prisma Migrations** | Can change production data shape |
+| **CI Workflows** | Can create false confidence if checks are advisory but described as blocking |
+
+---
+
+## Server-Authority Pattern
+
+Use this pattern for high-risk actions:
+
+```text
+Client Intent
+  ↓
+Authenticate
+  ↓
+Authorize
+  ↓
+Validate State
+  ↓
+Calculate Result
+  ↓
+Call Provider if allowed
+  ↓
+Record Outcome
+```
+
+This applies to checkout, fulfillment, reward grants, admin operations, sync jobs, and diagnostics.
+
+---
+
+## Runtime Behavior
+
+Otaku-Mori should distinguish between live behavior and safe validation behavior.
+
+| Mode | Meaning |
+| --- | --- |
+| **Production** | Customer-facing live environment |
+| **Preview** | Vercel preview environment for validation |
+| **Dry Run** | Simulates or records behavior without real provider side effects |
+| **Printify Mode** | Allows eligible fulfillment through Printify |
+| **Manual Mode** | Holds or records fulfillment for manual handling |
+| **Disabled Mode** | Blocks fulfillment dispatch |
+| **Development-only** | Safe only in local/dev contexts |
+
+Runtime flags should never become a substitute for authorization. A dry-run route can still be sensitive. A disabled provider write still needs to avoid leaking privileged data.
+
+---
+
+## Recommended Code Direction
+
+The architecture should keep moving toward:
+
+```text
+Small route handlers
+Centralized authorization guards
+Centralized provider-write policy
+Explicit service functions
+Idempotent webhook handling
+Cents-only money math
+Ledger-backed reward and accounting records
+Preview-safe validation
+Minimal public diagnostics
+```
+
+The less scattered the rules are, the easier it is to make Otaku-Mori bigger without making it fragile.
+
+---
+
+## Architecture Review Checklist
+
+Before adding or changing a system, ask:
+
+```text
+Does this affect money?
+Does this affect orders?
+Does this affect provider state?
+Does this affect rewards?
+Does this expose diagnostics?
+Does this require admin/internal access?
+Does this need idempotency?
+Does this need a database migration?
+Does this behave differently in preview and production?
+Does this belong in a reusable service instead of a route/component?
+```
+
+If the answer is yes, document the behavior and add validation evidence.
+
+---
+
+## Architecture Summary
+
+Otaku-Mori can be imaginative at the surface because the lower layers are disciplined.
+
+The site can have petals, runes, profiles, mini-games, and strange little moments because the backend stays boring where it matters: checkout, fulfillment, rewards, security, and accounting.
+
+That is the balance.
+
+```text
+Make the world feel alive.
+Make the money path predictable.
+Make the trust boundary obvious.
+Make every important action explainable.
+```
+
+---
+
+<div align="center">
+
+[[Home]] · [[Commerce System]] · [[Security Model]] · [[Database]] · [[Deployment]]
+
+<br />
+
+`Otaku-Mori System Manual`
+
+</div>
