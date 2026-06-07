@@ -12,31 +12,39 @@
 
 [[Home]]
 
+[[Glossary]]
+
+[[Roadmap]]
+
 [[Architecture]]
+
+---
+
+## Commerce and Trust
 
 [[Commerce System]]
 
 [[Security Model]]
 
+[[Environment Variables]]
+
+[[Database]]
+
 ---
 
 ## Build and Runtime
 
-[[Environment Variables]]
-
 [[Local Development]]
 
 [[Deployment]]
+
+[[CI and Quality Gates]]
 
 [[Release Checklist]]
 
 ---
 
 ## Operations
-
-[[CI and Quality Gates]]
-
-[[Database]]
 
 [[Runbooks]]
 
@@ -54,6 +62,10 @@
 
 ```text
 Home
+  ↓
+Glossary
+  ↓
+Roadmap
   ↓
 Architecture
   ↓
@@ -93,6 +105,6 @@ ADRs
 
 <div align="center">
 
-`The petals remember.`
+`As you see the cherry blossoms fall, remember that a beautiful end is just a new beginning.`
 
 </div>
